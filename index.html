@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FPS - Film Puanlama Sistemi</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Auth Overlay -->
+    <div id="authOverlay" class="auth-overlay">
+        <!-- Login View -->
+        <div id="loginView" class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-film"></i>
+                <h1>FPS'e Hoş Geldin</h1>
+                <p>Giriş yaparak kaldığın yerden devam et.</p>
+            </div>
+            <div class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="usernameInput" placeholder="Kullanıcı Adı">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="passwordInput" placeholder="Şifre">
+                </div>
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">Beni Hatırla</label>
+                </div>
+                <button onclick="handleLogin()" class="btn-primary btn-auth">
+                    Giriş Yap <i class="fas fa-sign-in-alt"></i>
+                </button>
+                <div class="auth-footer">
+                    <p onclick="switchAuthView('register')">Hesabın yok mu? <span>Kaydol</span></p>
+                    <p onclick="switchAuthView('forgot')"><span>Şifremi Unuttum</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register View -->
+        <div id="registerView" class="auth-card" style="display: none;">
+            <div class="auth-header">
+                <i class="fas fa-user-plus"></i>
+                <h1>Yeni Hesap Oluştur</h1>
+                <p>Film dünyasına katılmak için hemen kayıt ol.</p>
+            </div>
+            <div class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="regUsername" placeholder="Kullanıcı Adı">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="regPassword" placeholder="Şifre">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-key"></i>
+                    <input type="password" id="regRecoveryKey" placeholder="Kurtarma Anahtarı (Şifre Sıfırlama İçin)">
+                </div>
+                <button onclick="handleRegister()" class="btn-primary btn-auth">
+                    Kaydı Tamamla <i class="fas fa-check"></i>
+                </button>
+                <div class="auth-footer">
+                    <p onclick="switchAuthView('login')">Zaten hesabın var mı? <span>Giriş Yap</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forgot Password View -->
+        <div id="forgotView" class="auth-card" style="display: none;">
+            <div class="auth-header">
+                <i class="fas fa-unlock-alt"></i>
+                <h1>Şifremi Unuttum</h1>
+                <p>Kullanıcı adın ve kurtarma anahtarınla şifreni yenile.</p>
+            </div>
+            <div class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="forgotUsername" placeholder="Kullanıcı Adı">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-key"></i>
+                    <input type="password" id="forgotRecoveryKey" placeholder="Kurtarma Anahtarı">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock-open"></i>
+                    <input type="password" id="newPassword" placeholder="Yeni Şifre">
+                </div>
+                <button onclick="handleResetPassword()" class="btn-primary btn-auth">
+                    Şifreyi Güncelle <i class="fas fa-sync"></i>
+                </button>
+                <div class="auth-footer">
+                    <p onclick="switchAuthView('login')">Hatırladın mı? <span>Geri Dön</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                <span>FPS</span>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active" data-section="discover"><i class="fas fa-compass"></i>Keşfet</li>
+                    <li data-section="watched"><i class="fas fa-check-circle"></i>İzlediklerim</li>
+                    <li data-section="myRatings"><i class="fas fa-star"></i>Puanlarım</li>
+                    <li data-section="watchlist">
+                        <i class="fas fa-bookmark"></i>İzleme Listem
+                        <span id="watchlistCount" class="nav-badge">0</span>
+                    </li>
+                    <li data-section="stats"><i class="fas fa-chart-pie"></i>İstatistikler</li>
+                    <li data-section="tournament"><i class="fas fa-trophy"></i>Turnuva</li>
+                </ul>
+            </nav>
+            <div class="user-profile">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=User" id="userAvatar" alt="User">
+                <div class="user-info">
+                    <p class="name" id="profileName">Misafir</p>
+                    <p class="rank" id="profileRank">Film Eleştirmeni</p>
+                </div>
+                <button onclick="logout()" class="btn-logout" title="Çıkış Yap">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="movieSearch" placeholder="Film ara...">
+                </div>
+                <div class="header-actions">
+                    <button id="addMovieBtn" class="btn-primary"><i class="fas fa-plus"></i> Film Ekle</button>
+                </div>
+            </header>
+
+            <!-- Dynamic Sections -->
+            <section id="discoverSection" class="content-section active">
+                <div id="featuredMovieContainer" class="featured-container"></div>
+                <div class="section-header">
+                    <h2>Popüler Filmler</h2>
+                    <div class="header-tools">
+                        <button onclick="refreshMovieOfTheDay()" class="btn-refresh" title="Günü Yenile">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button onclick="openSurpriseMovie()" class="btn-secondary btn-small">
+                            <i class="fas fa-dice"></i> Sürpriz Getir
+                        </button>
+                    </div>
+                </div>
+                <div class="filters">
+                    <span class="filter-item active">Hepsi</span>
+                    <span class="filter-item">Aksiyon</span>
+                    <span class="filter-item">Bilim Kurgu</span>
+                    <span class="filter-item">Dram</span>
+                    <span class="filter-item">Komedi</span>
+                    <span class="filter-item">Dizi</span>
+                    <span class="filter-item">Film</span>
+                    <span class="filter-item">Netflix</span>
+                </div>
+                <div class="movie-grid" id="discoverGrid">
+                    <!-- Movie cards will be injected here -->
+                </div>
+            </section>
+
+            <section id="watchedSection" class="content-section">
+                <div class="section-header">
+                    <h2>İzlediğim Filmler</h2>
+                </div>
+                <div class="movie-grid" id="watchedGrid"></div>
+            </section>
+
+            <section id="myRatingsSection" class="content-section">
+                <div class="section-header">
+                    <h2>Puanladığım Filmler</h2>
+                </div>
+                <div class="movie-grid" id="ratingsGrid"></div>
+            </section>
+
+            <section id="watchlistSection" class="content-section">
+                <div class="section-header">
+                    <h2>İzleme Listem</h2>
+                </div>
+                <div class="movie-grid" id="watchlistGrid"></div>
+            </section>
+
+            <section id="statsSection" class="content-section">
+                <div class="section-header">
+                    <h2>Analizlerim</h2>
+                </div>
+                <div class="stats-container">
+                    <div class="stats-overview">
+                        <div class="stat-card">
+                            <i class="fas fa-eye"></i>
+                            <div class="stat-info">
+                                <h3 id="totalWatched">0</h3>
+                                <p>İzlenen</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-star"></i>
+                            <div class="stat-info">
+                                <h3 id="avgRating">0.0</h3>
+                                <p>Ortalama Puan</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-clock"></i>
+                            <div class="stat-info">
+                                <h3 id="totalHours">0</h3>
+                                <p>Toplam Saat</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tournamentSection" class="content-section">
+                <div class="section-header">
+                    <h2>Dünya Kupası: En İyi Film Turneruvası</h2>
+                    <p class="subtitle">Filmleri 1v1 eşleştir ve kendi şampiyonunu seç!</p>
+                </div>
+                <div id="tournamentCore" class="tournament-container">
+                    <button id="startTournamentBtn" class="btn-primary btn-large">Turnuvayı Başlat</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Movie Modal -->
+    <div id="movieModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
